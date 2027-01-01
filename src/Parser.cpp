@@ -13,6 +13,7 @@ Statement* Parser::parseStmtBlock(std::vector<Token>::const_iterator& itr) {
     if (itr == end_) {
         throw SyntaxError{ "Unexpected end of file" }; // errore: stream terminato prima del dovuto
     }
+    NestingGuard guard{ *this, *itr }; // un livello in piu' per ogni blocco annidato (IF / WHILE)
 
     // caso ( BLOCK statement list )
     if (itr->tag == Token::LP) {
@@ -263,6 +264,7 @@ NumExpr* Parser::parseNumExpr(std::vector<Token>::const_iterator& itr) {
     if (itr == end_) {
         throw SyntaxError{ "Unexpected end of file" };
     }
+    NestingGuard guard{ *this, *itr }; // un livello in piu' per ogni espressione annidata
 
     // Caso costante numerica
     if (itr->tag == Token::CONST) {
@@ -326,6 +328,7 @@ BoolExpr* Parser::parseBoolExpr(std::vector<Token>::const_iterator& itr) {
     if (itr == end_) {
         throw SyntaxError{ "Unexpected end of file" };
     }
+    NestingGuard guard{ *this, *itr }; // un livello in piu' per ogni espressione annidata
 
     // Costanti TRUE e FALSE
     if (itr->tag == Token::TRUE_TOK) {

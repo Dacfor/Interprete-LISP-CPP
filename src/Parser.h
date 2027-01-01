@@ -39,8 +39,38 @@ public:
         return p;
     }
 
+    // Massima profondita' di annidamento accettata (espressioni e blocchi uno dentro l'altro).
+    // Parser, valutazione e distruttori dell'albero sono ricorsivi: senza un limite un sorgente
+    // con decine di migliaia di parentesi annidate esaurisce lo stack e fa terminare il processo
+    // con un crash invece che con un messaggio d'errore. Il valore e' volutamente basso perche'
+    // deve stare largo anche nello stack da 1 MB che Windows assegna di default a un programma;
+    // i programmi scritti a mano restano comunque molto sotto il limite.
+    static constexpr int kMaxNestingDepth = 200;
+
 private:
     std::vector<Token>::const_iterator end_;
+    int depth_{ 0 }; // livelli di annidamento aperti in questo momento
+
+    // Guardia RAII: il costruttore conta un livello di annidamento (o lancia SyntaxError se sono troppi),
+    // il distruttore lo toglie all'uscita dalla funzione, anche quando si esce per un'eccezione
+    class NestingGuard {
+    public:
+        NestingGuard(Parser& parser, Token const& current) : parser_{ parser } {
+            if (parser_.depth_ >= kMaxNestingDepth) {
+                std::stringstream temp;
+                temp << "Nesting deeper than " << kMaxNestingDepth << " levels at line " << current.line;
+                throw SyntaxError{ temp.str() };
+            }
+            ++parser_.depth_;
+        }
+        ~NestingGuard() { --parser_.depth_; }
+
+        NestingGuard(NestingGuard const&) = delete;
+        NestingGuard& operator=(NestingGuard const&) = delete;
+
+    private:
+        Parser& parser_;
+    };
 
     // invariante: ogni funzione riceve itr posizionato sul primo token della regola (CFG)
     // e lo lascia subito dopo l'ultimo token consumato & itr
