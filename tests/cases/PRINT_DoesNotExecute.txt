@@ -1,0 +1,3 @@
+(BLOCK
+  (INPUT x)
+  (PRINT (DIV x 0)))

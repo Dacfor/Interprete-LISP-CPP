@@ -2,7 +2,7 @@
 #
 # Uso (lo invoca CTest, vedi tests/CMakeLists.txt):
 #   cmake -DINTERPRETER=<eseguibile> -DSOURCE=<caso.txt> -DEXPECTED_EXIT=<0|1>
-#         -DEMPTY_INPUT=<file vuoto> -P run_case.cmake
+#         -DEMPTY_INPUT=<file vuoto> [-DOPTION=<opzione dell'interprete>] -P run_case.cmake
 #
 # Accanto a <caso>.txt ci sono:
 #   <caso>.out  output atteso su standard output (obbligatorio)
@@ -29,8 +29,15 @@ if(EXISTS "${case_base}.in")
     set(input_file "${case_base}.in")
 endif()
 
+# L'eventuale opzione (es. --print-ast) precede il nome del file
+set(command "${INTERPRETER}")
+if(DEFINED OPTION)
+    list(APPEND command "${OPTION}")
+endif()
+list(APPEND command "${SOURCE}")
+
 execute_process(
-    COMMAND "${INTERPRETER}" "${SOURCE}"
+    COMMAND ${command}
     INPUT_FILE "${input_file}"
     OUTPUT_VARIABLE actual_out
     ERROR_VARIABLE actual_err

@@ -2,8 +2,10 @@
 # eseguito dall'interprete; output e codice di uscita sono confrontati con
 # quelli attesi da run_case.cmake.
 #
-#   PASS_<nome>.txt  programma corretto: deve terminare con codice 0
-#   FAIL_<nome>.txt  programma errato: deve stampare l'errore e terminare con codice 1
+#   PASS_<nome>.txt   programma corretto: deve terminare con codice 0
+#   FAIL_<nome>.txt   programma errato: deve stampare l'errore e terminare con codice 1
+#   PRINT_<nome>.txt  programma corretto eseguito con --print-ast: l'interprete deve
+#                     ristampare il programma dall'albero sintattico senza eseguirlo
 
 # File vuoto usato come standard input per i casi senza file .in
 set(empty_input "${CMAKE_CURRENT_BINARY_DIR}/empty_input.txt")
@@ -14,12 +16,16 @@ file(GLOB case_sources CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/cases/*.tx
 foreach(source IN LISTS case_sources)
     get_filename_component(name "${source}" NAME_WE)
 
+    set(option "")
     if(name MATCHES "^PASS_")
         set(expected_exit 0)
     elseif(name MATCHES "^FAIL_")
         set(expected_exit 1)
+    elseif(name MATCHES "^PRINT_")
+        set(expected_exit 0)
+        set(option "-DOPTION=--print-ast")
     else()
-        message(FATAL_ERROR "Il nome del caso di test deve iniziare con PASS_ o FAIL_: ${source}")
+        message(FATAL_ERROR "Il nome del caso di test deve iniziare con PASS_, FAIL_ o PRINT_: ${source}")
     endif()
 
     add_test(
@@ -29,6 +35,7 @@ foreach(source IN LISTS case_sources)
             -DSOURCE=${source}
             -DEXPECTED_EXIT=${expected_exit}
             -DEMPTY_INPUT=${empty_input}
+            ${option}
             -P ${CMAKE_CURRENT_SOURCE_DIR}/run_case.cmake
     )
     # Un ciclo infinito introdotto per errore non deve bloccare la suite

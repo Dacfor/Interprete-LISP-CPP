@@ -1,28 +1,39 @@
 #include <iostream>
 #include <fstream>
 #include <vector>
+#include <string>
 
 #include "Token.h"
 #include "Lexer.h"
 #include "Parser.h"
 #include "SymbolTable.h"
 #include "EvaluationVisitor.h"
+#include "PrintVisitor.h"
 #include "Exception.h"
 
 int main(int argc, char* argv[])
 {
-    //  Controllo degli argomenti da riga di comando
-    if (argc < 2) {
+    //  Controllo degli argomenti da riga di comando.
+    //  L'opzione facoltativa --print-ast, se presente, precede il nome del file:
+    //  invece di eseguire il programma lo ristampa a partire dall'albero sintattico (PrintVisitor)
+    bool printAst = false;
+    int fileArg = 1; // posizione del nome del file in argv
+    if (argc >= 2 && std::string{ argv[1] } == "--print-ast") {
+        printAst = true;
+        fileArg = 2;
+    }
+
+    if (argc <= fileArg) {
         std::cerr << "No input file!" << std::endl;
         std::cerr << "Usage: " << std::endl;
-        std::cerr << argv[0] << " <filename> " << std::endl;
+        std::cerr << argv[0] << " [--print-ast] <filename> " << std::endl;
         return EXIT_FAILURE;
     }
 
     //  Apertura del file sorgente da interpretare
-    std::ifstream inputFile{ argv[1] };
+    std::ifstream inputFile{ argv[fileArg] };
     if (!inputFile.is_open()) {
-        std::cerr << "Error: Unable to open file " << argv[1] << std::endl;
+        std::cerr << "Error: Unable to open file " << argv[fileArg] << std::endl;
         return EXIT_FAILURE;
     }
 
@@ -51,13 +62,19 @@ int main(int argc, char* argv[])
         program = parse(inputTokens);
 
 
-        //3: Valutazione semantica (esecuzione delle istruzioni)
-        SymbolTable symTab;
-        EvaluationVisitor eval{ symTab, std::cout, std::cin};
-        if (program !=nullptr) {
-            program->accept(eval);// Avvia double dispatch a partire dal root , visitor ricorsiva sul AST
-
-
+        if (printAst) {
+            //3a: Stampa dell'albero sintattico in notazione LISP, senza eseguire il programma
+            PrintVisitor print{ std::cout };
+            if (program != nullptr) {
+                program->accept(print);
+            }
+        } else {
+            //3b: Valutazione semantica (esecuzione delle istruzioni)
+            SymbolTable symTab;
+            EvaluationVisitor eval{ symTab, std::cout, std::cin};
+            if (program !=nullptr) {
+                program->accept(eval);// Avvia double dispatch a partire dal root , visitor ricorsiva sul AST
+            }
         }
 
         // Deallocazione RAII dell'intero albero a fine esecuzione

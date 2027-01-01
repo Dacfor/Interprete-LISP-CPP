@@ -20,10 +20,11 @@ public:
     }
 
     void visit(BlockStmt const& b) override {
-        console_ << "(BLOCK ";
+        // Lo spazio precede ogni istruzione, cosi' non resta uno spazio prima della parentesi chiusa
+        console_ << "(BLOCK";
         for (Statement* s : b.statements_) {
-            s->accept(*this);
             console_ << " ";
+            s->accept(*this);
         }
         console_ << ")";
     }

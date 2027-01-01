@@ -1,0 +1,10 @@
+(BLOCK
+  (INPUT n)
+  (SET total -0)
+  (WHILE (AND (GT n 0) (NOT (EQ n 100)))
+    (BLOCK
+      (IF (OR (LT n 3) FALSE)
+        (SET total (ADD total (MUL n -2)))
+        (SET total (SUB total (DIV n 2))))
+      (SET n (SUB n 1))))
+  (IF TRUE (PRINT total) (PRINT n)))
