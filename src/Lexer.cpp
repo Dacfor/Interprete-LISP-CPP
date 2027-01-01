@@ -40,10 +40,10 @@ void Lexer::tokenizeInputFile(std::ifstream& inputFile, std::vector<Token>& inpu
 			if (ch == '\n') rowCount += 1;
 		}
 		else if (ch == '(') {
-			inputTokens.push_back(Token{ Token::LP, Token::id2word[Token::LP] });
+			inputTokens.push_back(Token{ Token::LP, Token::id2word[Token::LP], rowCount });
 		}
 		else if (ch == ')') {
-			inputTokens.push_back(Token{ Token::RP, Token::id2word[Token::RP] });
+			inputTokens.push_back(Token{ Token::RP, Token::id2word[Token::RP], rowCount });
 		}
 		else if (ch == '-') {
 			// Gestione costante numerica negativa
@@ -57,13 +57,13 @@ void Lexer::tokenizeInputFile(std::ifstream& inputFile, std::vector<Token>& inpu
 						temp << "Invalid numeric constant at line " << rowCount; 
 						throw LexicalError{ temp.str() };
 					}
-					inputTokens.push_back(Token{ Token::CONST, "-0" });
+					inputTokens.push_back(Token{ Token::CONST, "-0", rowCount });
 				} else {
 					std::stringstream temp;
 					temp << ch << firstDigit;
 					tokenizeConstant(inputFile, temp); //legge le cifre successive
 					checkConstantRange(temp.str(), rowCount);
-					inputTokens.push_back(Token{ Token::CONST, temp.str() });
+					inputTokens.push_back(Token{ Token::CONST, temp.str(), rowCount });
 				}
 			} else {
 				// Il carattere '-' da solo non è un operatore (la sottrazione è SUB)
@@ -82,14 +82,14 @@ void Lexer::tokenizeInputFile(std::ifstream& inputFile, std::vector<Token>& inpu
 					temp << "Invalid numeric constant at line " << rowCount;
 					throw LexicalError{ temp.str() };
 				}
-				inputTokens.push_back(Token{ Token::CONST, "0" });
+				inputTokens.push_back(Token{ Token::CONST, "0", rowCount });
 			} else {
 				// Numero positivo che inizia con cifra significativa 1..9
 				std::stringstream temp;
 				temp << ch;
 				tokenizeConstant(inputFile, temp); //Questa funzione ci permette di ciclare le cofre successive finché non incontra un carattere non numerico
 				checkConstantRange(temp.str(), rowCount);
-				inputTokens.push_back(Token{ Token::CONST, temp.str() }); //Emettiamo un token con stirnga 
+				inputTokens.push_back(Token{ Token::CONST, temp.str(), rowCount }); //Emettiamo un token con stirnga 
 			}
 		}
 		else if (std::isalpha(static_cast<unsigned char>(ch))) {
@@ -110,7 +110,7 @@ void Lexer::tokenizeInputFile(std::ifstream& inputFile, std::vector<Token>& inpu
 			if (it != Token::keywords.end()) {
 				tag = it->second;
 			}
-			inputTokens.push_back(Token{ tag, word }); //aggiunge a inputTokens il tag con la stringa associata
+			inputTokens.push_back(Token{ tag, word, rowCount }); //aggiunge a inputTokens il tag con la stringa associata
 		}
 		else {
 			// Qualsiasi altro carattere è un errore lessicale

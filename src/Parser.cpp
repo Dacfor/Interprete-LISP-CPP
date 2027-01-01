@@ -1,4 +1,3 @@
-#include <sstream>
 #include "Parser.h"
 
 // program -> stmt block
@@ -12,7 +11,7 @@ Program* Parser::parseProgram(std::vector<Token>::const_iterator& itr) {
 // stmt block -> statement | ( BLOCK statement list )
 Statement* Parser::parseStmtBlock(std::vector<Token>::const_iterator& itr) {
     if (itr == end_) {
-        throw SyntaxError{ "Overflow in token stream." }; // errore: stream terminato prima del dovuto
+        throw SyntaxError{ "Unexpected end of file" }; // errore: stream terminato prima del dovuto
     }
 
     // caso ( BLOCK statement list )
@@ -23,10 +22,10 @@ Statement* Parser::parseStmtBlock(std::vector<Token>::const_iterator& itr) {
             safe_next(itr); // consuma 'BLOCK'
 
             if (itr == end_) {
-                throw SyntaxError{ "Overflow in token stream." };
+                throw SyntaxError{ "Unexpected end of file" };
             }
             if (itr->tag == Token::RP) {
-                throw SyntaxError{ "Empty BLOCK statement" }; // un blocco non puo' essere vuoto
+                throw SyntaxError{ "Empty BLOCK statement at line " + std::to_string(itr->line) }; // un blocco non puo' essere vuoto
             }
 
             BlockStmt* block = new BlockStmt{};
@@ -43,13 +42,11 @@ Statement* Parser::parseStmtBlock(std::vector<Token>::const_iterator& itr) {
 
             if (itr == end_) {
                 delete block;
-                throw SyntaxError{ "Overflow in token stream." };
+                throw SyntaxError{ "Unexpected end of file" };
             }
             if (itr->tag != Token::RP) {
                 delete block;
-                std::stringstream temp;
-                temp << "Missing right parenthesis at token '" << itr->tag << ";" << itr->word << "'";
-                throw SyntaxError{ temp.str() };
+                throw SyntaxError{ errorAt("Missing right parenthesis", *itr) };
             }
             safe_next(itr); // consuma ')'
 
@@ -64,19 +61,17 @@ Statement* Parser::parseStmtBlock(std::vector<Token>::const_iterator& itr) {
 // statement -> variable def | io stmt | cond stmt | loop stmt
 Statement* Parser::parseStatement(std::vector<Token>::const_iterator& itr) {
     if (itr == end_) {
-        throw SyntaxError{ "Overflow in token stream." };
+        throw SyntaxError{ "Unexpected end of file" };
     }
 
     // Ogni istruzione in LISP deve iniziare con '('
     if (itr->tag != Token::LP) {
-        std::stringstream temp;
-        temp << "Missing left parenthesis at token '" << itr->tag << ";" << itr->word << "'";
-        throw SyntaxError{ temp.str() };
+        throw SyntaxError{ errorAt("Missing left parenthesis", *itr) };
     }
 
     auto nextItr = itr + 1;
     if (nextItr == end_) {
-        throw SyntaxError{ "Overflow in token stream." };
+        throw SyntaxError{ "Unexpected end of file" };
     }
 
     // Chiamiamo il parser specifico in base alla keyword seguente
@@ -92,9 +87,7 @@ Statement* Parser::parseStatement(std::vector<Token>::const_iterator& itr) {
         case Token::WHILE:
             return parseWhileStmt(itr);
         default: {
-            std::stringstream temp;
-            temp << "Unrecognized operator " << nextItr->word;
-            throw SyntaxError{ temp.str() };
+            throw SyntaxError{ errorAt("Expected a statement (SET, INPUT, PRINT, IF, WHILE)", *nextItr) };
         }
     }
 }
@@ -102,13 +95,11 @@ Statement* Parser::parseStatement(std::vector<Token>::const_iterator& itr) {
 // variable id -> ID (identificatore alfabetico)
 std::string Parser::parseVariableId(std::vector<Token>::const_iterator& itr) {
     if (itr == end_) {
-        throw SyntaxError{ "Overflow in token stream." };
+        throw SyntaxError{ "Unexpected end of file" };
     }
 
     if (itr->tag != Token::ID) { //es test FAIL_WrongIdentifier2.txt abbiamo che Lexer valida DIV ma il Parser verifica che non è un token ID che si aspetta e syntaxerror
-        std::stringstream temp;
-        temp << "Expected a variable, got '" << itr->tag << ";" << itr->word << "'";
-        throw SyntaxError{ temp.str() };
+        throw SyntaxError{ errorAt("Expected a variable name", *itr) };
     }
 
     std::string varName = itr->word;
@@ -124,12 +115,10 @@ InputStmt* Parser::parseInputStmt(std::vector<Token>::const_iterator& itr) {
     std::string varName = parseVariableId(itr);
 
     if (itr == end_) {
-        throw SyntaxError{ "Overflow in token stream." };
+        throw SyntaxError{ "Unexpected end of file" };
     }
     if (itr->tag != Token::RP) {
-        std::stringstream temp;
-        temp << "Missing right parenthesis at token '" << itr->tag << ";" << itr->word << "'";
-        throw SyntaxError{ temp.str() };
+        throw SyntaxError{ errorAt("Missing right parenthesis", *itr) };
     }
     safe_next(itr); // consuma ')'
 
@@ -145,13 +134,11 @@ PrintStmt* Parser::parsePrintStmt(std::vector<Token>::const_iterator& itr) {
 
     if (itr == end_) {
         delete expr;
-        throw SyntaxError{ "Overflow in token stream." };
+        throw SyntaxError{ "Unexpected end of file" };
     }
     if (itr->tag != Token::RP) {
         delete expr;
-        std::stringstream temp;
-        temp << "Missing right parenthesis at token '" << itr->tag << ";" << itr->word << "'";
-        throw SyntaxError{ temp.str() };
+        throw SyntaxError{ errorAt("Missing right parenthesis", *itr) };
     }
     safe_next(itr); // consuma ')'
 
@@ -168,13 +155,11 @@ SetStmt* Parser::parseSetStmt(std::vector<Token>::const_iterator& itr) {
 
     if (itr == end_) {
         delete expr;
-        throw SyntaxError{ "Overflow in token stream." };
+        throw SyntaxError{ "Unexpected end of file" };
     }
     if (itr->tag != Token::RP) {
         delete expr;
-        std::stringstream temp;
-        temp << "Missing right parenthesis at token '" << itr->tag << ";" << itr->word << "'";
-        throw SyntaxError{ temp.str() };
+        throw SyntaxError{ errorAt("Missing right parenthesis", *itr) };
     }
     safe_next(itr); // consuma ')'
 
@@ -215,15 +200,13 @@ IfStmt* Parser::parseIfStmt(std::vector<Token>::const_iterator& itr) {
         delete guard;
         delete thenBlock;
         delete elseBlock;
-        throw SyntaxError{ "Overflow in token stream." }; //gestiamo i syntax error separatamente
+        throw SyntaxError{ "Unexpected end of file" }; //gestiamo i syntax error separatamente
     }
     if (itr->tag != Token::RP) {
         delete guard;
         delete thenBlock;
         delete elseBlock;
-        std::stringstream temp;
-        temp << "Missing right parenthesis at token '" << itr->tag << ";" << itr->word << "'";
-        throw SyntaxError{ temp.str() };
+        throw SyntaxError{ errorAt("Missing right parenthesis", *itr) };
     }
     safe_next(itr); // consuma ')'
 
@@ -248,14 +231,12 @@ WhileStmt* Parser::parseWhileStmt(std::vector<Token>::const_iterator& itr) {
     if (itr == end_) {
         delete guard;
         delete body;
-        throw SyntaxError{ "Overflow in token stream." };
+        throw SyntaxError{ "Unexpected end of file" };
     }
     if (itr->tag != Token::RP) {
         delete guard;
         delete body;
-        std::stringstream temp;
-        temp << "Missing right parenthesis at token '" << itr->tag << ";" << itr->word << "'";
-        throw SyntaxError{ temp.str() };
+        throw SyntaxError{ errorAt("Missing right parenthesis", *itr) };
     }
     safe_next(itr); // consuma ')'
 
@@ -280,7 +261,7 @@ inline bool isBoolBinaryOp(int tag) {
 // num expr -> CONST | variable id | ( num op num expr num expr )
 NumExpr* Parser::parseNumExpr(std::vector<Token>::const_iterator& itr) {
     if (itr == end_) {
-        throw SyntaxError{ "Overflow in token stream." };
+        throw SyntaxError{ "Unexpected end of file" };
     }
 
     // Caso costante numerica
@@ -302,12 +283,10 @@ NumExpr* Parser::parseNumExpr(std::vector<Token>::const_iterator& itr) {
         safe_next(itr); // consuma '('
 
         if (itr == end_) {
-            throw SyntaxError{ "Overflow in token stream." };
+            throw SyntaxError{ "Unexpected end of file" };
         }
         if (!isArithmeticOp(itr->tag)) {
-            std::stringstream temp;
-            temp << "Unrecognized operator " << itr->word;
-            throw SyntaxError{ temp.str() };
+            throw SyntaxError{ errorAt("Expected an arithmetic operator (ADD, SUB, MUL, DIV)", *itr) };
         }
 
         int opCode = itr->tag;
@@ -327,29 +306,25 @@ NumExpr* Parser::parseNumExpr(std::vector<Token>::const_iterator& itr) {
         if (itr == end_) {
             delete left;
             delete right;
-            throw SyntaxError{ "Overflow in token stream." };
+            throw SyntaxError{ "Unexpected end of file" };
         }
         if (itr->tag != Token::RP) {
             delete left;
             delete right;
-            std::stringstream temp;
-            temp << "Missing right parenthesis at token '" << itr->tag << ";" << itr->word << "'";
-            throw SyntaxError{ temp.str() };
+            throw SyntaxError{ errorAt("Missing right parenthesis", *itr) };
         }
         safe_next(itr); // consuma ')'
 
         return new BinaryNumOpNode{ opCode, left, right };
     }
 
-    std::stringstream temp;
-    temp << "Cannot parse expression at token " << itr->word;
-    throw SyntaxError{ temp.str() };
+    throw SyntaxError{ errorAt("Expected a numeric expression", *itr) };
 }
 
 // bool expr -> TRUE | FALSE | ( rel op num expr num expr ) | ( bool op bool expr bool expr ) | ( NOT bool expr )
 BoolExpr* Parser::parseBoolExpr(std::vector<Token>::const_iterator& itr) {
     if (itr == end_) {
-        throw SyntaxError{ "Overflow in token stream." };
+        throw SyntaxError{ "Unexpected end of file" };
     }
 
     // Costanti TRUE e FALSE
@@ -367,7 +342,7 @@ BoolExpr* Parser::parseBoolExpr(std::vector<Token>::const_iterator& itr) {
         safe_next(itr); // consuma '('
 
         if (itr == end_) {
-            throw SyntaxError{ "Overflow in token stream." };
+            throw SyntaxError{ "Unexpected end of file" };
         }
 
         // Caso NOT: ha un solo operando booleano
@@ -377,13 +352,11 @@ BoolExpr* Parser::parseBoolExpr(std::vector<Token>::const_iterator& itr) {
 
             if (itr == end_) {
                 delete subExpr;
-                throw SyntaxError{ "Overflow in token stream." };
+                throw SyntaxError{ "Unexpected end of file" };
             }
             if (itr->tag != Token::RP) {
                 delete subExpr;
-                std::stringstream temp;
-                temp << "Missing right parenthesis at token '" << itr->tag << ";" << itr->word << "'";
-                throw SyntaxError{ temp.str() };
+                throw SyntaxError{ errorAt("Missing right parenthesis", *itr) };
             }
             safe_next(itr); // consuma ')'
             return new BoolNotNode{ subExpr };
@@ -406,14 +379,12 @@ BoolExpr* Parser::parseBoolExpr(std::vector<Token>::const_iterator& itr) {
             if (itr == end_) {
                 delete left;
                 delete right;
-                throw SyntaxError{ "Overflow in token stream." };
+                throw SyntaxError{ "Unexpected end of file" };
             }
             if (itr->tag != Token::RP) {
                 delete left;
                 delete right;
-                std::stringstream temp;
-                temp << "Missing right parenthesis at token '" << itr->tag << ";" << itr->word << "'";
-                throw SyntaxError{ temp.str() };
+                throw SyntaxError{ errorAt("Missing right parenthesis", *itr) };
             }
             safe_next(itr); // consuma ')'
             return new RelOpNode{ opCode, left, right };
@@ -436,25 +407,19 @@ BoolExpr* Parser::parseBoolExpr(std::vector<Token>::const_iterator& itr) {
             if (itr == end_) {
                 delete left;
                 delete right;
-                throw SyntaxError{ "Overflow in token stream." };
+                throw SyntaxError{ "Unexpected end of file" };
             }
             if (itr->tag != Token::RP) {
                 delete left;
                 delete right;
-                std::stringstream temp;
-                temp << "Missing right parenthesis at token '" << itr->tag << ";" << itr->word << "'";
-                throw SyntaxError{ temp.str() };
+                throw SyntaxError{ errorAt("Missing right parenthesis", *itr) };
             }
             safe_next(itr); // consuma ')'
             return new BoolBinaryOpNode{ opCode, left, right };
         }
 
-        std::stringstream temp;
-        temp << "Unrecognized operator " << itr->word;
-        throw SyntaxError{ temp.str() };
+        throw SyntaxError{ errorAt("Expected a boolean operator (LT, GT, EQ, AND, OR, NOT)", *itr) };
     }
 
-    std::stringstream temp;
-    temp << "Cannot parse expression at token " << itr->word;
-    throw SyntaxError{ temp.str() };
+    throw SyntaxError{ errorAt("Expected a boolean expression", *itr) };
 }

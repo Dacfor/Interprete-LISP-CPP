@@ -1,0 +1,6 @@
+(BLOCK
+  (SET x 1)
+  (IF (GT x 0)
+    (PRINT x)
+    (PRINT (SUB 0 x)
+  (PRINT 2))

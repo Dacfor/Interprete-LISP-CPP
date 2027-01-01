@@ -1,1 +1,1 @@
-(ERROR in parser: Unexpected trailing tokens after program termination at '(' )
+(ERROR in parser: Unexpected tokens after the end of the program, found '(' at line 2 )

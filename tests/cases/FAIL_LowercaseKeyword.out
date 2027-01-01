@@ -1,1 +1,1 @@
-(ERROR in parser: Unrecognized operator print )
+(ERROR in parser: Expected a statement (SET, INPUT, PRINT, IF, WHILE), found 'print' at line 1 )

@@ -1,1 +1,1 @@
-(ERROR in parser: Missing right parenthesis at token '21;3' )
+(ERROR in parser: Missing right parenthesis, found '3' at line 1 )

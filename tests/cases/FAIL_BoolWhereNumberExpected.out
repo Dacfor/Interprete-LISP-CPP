@@ -1,1 +1,1 @@
-(ERROR in parser: Cannot parse expression at token TRUE )
+(ERROR in parser: Expected a numeric expression, found 'TRUE' at line 1 )

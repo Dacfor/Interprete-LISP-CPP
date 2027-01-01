@@ -52,14 +52,15 @@ struct Token {
 	// Tabella hash delle parole chiave riconosciute usato dal Lexer per verificare un token
 	static const std::unordered_map<std::string, int> keywords;
 	 //costruttori con list
-	Token(int t, const char* w) : tag{ t }, word{ w } {}
-	Token(int t, std::string w) : tag{ t }, word{ w } {}
+	Token(int t, const char* w, unsigned int l) : tag{ t }, word{ w }, line{ l } {}
+	Token(int t, std::string w, unsigned int l) : tag{ t }, word{ w }, line{ l } {}
 	~Token() = default;
 	Token(Token const&) = default;
 	Token& operator=(Token const&) = default;
 	//Dati token
 	int tag;
 	std::string word;
+	unsigned int line; // Riga del file sorgente in cui si trova il token: serve al Parser per i messaggi d'errore
 };
 
 // Overload dell'operatore di output per i token

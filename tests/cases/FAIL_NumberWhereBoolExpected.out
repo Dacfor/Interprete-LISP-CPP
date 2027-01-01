@@ -1,1 +1,1 @@
-(ERROR in parser: Cannot parse expression at token 1 )
+(ERROR in parser: Expected a boolean expression, found '1' at line 1 )

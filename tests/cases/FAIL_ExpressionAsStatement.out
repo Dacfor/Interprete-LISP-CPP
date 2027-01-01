@@ -1,1 +1,1 @@
-(ERROR in parser: Unrecognized operator ADD )
+(ERROR in parser: Expected a statement (SET, INPUT, PRINT, IF, WHILE), found 'ADD' at line 1 )

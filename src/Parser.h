@@ -32,10 +32,8 @@ public:
 
         // se dopo aver parsato il programma avanzano ancora token, e' un errore di sintassi
         if (itr != end_) {
-            std::stringstream temp;
-            temp << "Unexpected trailing tokens after program termination at '" << itr->word << "'";
             delete p; // puliamo l'albero allocato prima di lanciare l'eccezione, sennò la memoria rimarrebbe orfana nel heap
-            throw SyntaxError{ temp.str() };
+            throw SyntaxError{ errorAt("Unexpected tokens after the end of the program", *itr) };
         }
 
         return p;
@@ -65,8 +63,16 @@ private:
         if (itr != end_) {
             ++itr;
         } else {
-            throw SyntaxError{ "Overflow in token stream." }; //errore se finiscono i token prima del previsto
+            throw SyntaxError{ "Unexpected end of file" }; //errore se finiscono i token prima del previsto
         }
+    }
+
+    // Costruisce un messaggio d'errore uniforme: cosa non va, quale token e' stato trovato e a quale riga.
+    // Esempio: errorAt("Missing right parenthesis", token) -> "Missing right parenthesis, found '5' at line 3"
+    static std::string errorAt(std::string const& problem, Token const& found) {
+        std::stringstream temp;
+        temp << problem << ", found '" << found.word << "' at line " << found.line;
+        return temp.str();
     }
 
     // Nota: come alternativa per generalizzare ed evitare ripetizioni di controlli

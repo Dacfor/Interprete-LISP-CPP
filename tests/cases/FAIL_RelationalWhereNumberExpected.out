@@ -1,1 +1,1 @@
-(ERROR in parser: Unrecognized operator LT )
+(ERROR in parser: Expected an arithmetic operator (ADD, SUB, MUL, DIV), found 'LT' at line 1 )
