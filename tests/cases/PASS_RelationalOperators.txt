@@ -1,0 +1,7 @@
+(BLOCK
+  (IF (LT -1 0) (PRINT 1) (PRINT 0))
+  (IF (LT 0 0) (PRINT 1) (PRINT 0))
+  (IF (GT 0 -1) (PRINT 1) (PRINT 0))
+  (IF (GT 0 0) (PRINT 1) (PRINT 0))
+  (IF (EQ -3 -3) (PRINT 1) (PRINT 0))
+  (IF (EQ 3 -3) (PRINT 1) (PRINT 0)))

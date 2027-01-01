@@ -1,0 +1,6 @@
+(BLOCK
+  (PRINT (ADD 2 3))
+  (PRINT (SUB 2 3))
+  (PRINT (MUL -4 6))
+  (PRINT (DIV 20 5))
+  (PRINT (ADD (MUL 2 3) (SUB 10 (DIV 8 2)))))

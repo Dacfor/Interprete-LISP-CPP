@@ -1,0 +1,6 @@
+(BLOCK
+  (PRINT (DIV 7 2))
+  (PRINT (DIV -7 2))
+  (PRINT (DIV 7 -2))
+  (PRINT (DIV -7 -2))
+  (PRINT (DIV 0 5)))

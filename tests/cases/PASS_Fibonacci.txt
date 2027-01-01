@@ -1,0 +1,11 @@
+(BLOCK
+  (SET a 0)
+  (SET b 1)
+  (SET i 0)
+  (WHILE (LT i 10)
+    (BLOCK
+      (PRINT a)
+      (SET next (ADD a b))
+      (SET a b)
+      (SET b next)
+      (SET i (ADD i 1)))))

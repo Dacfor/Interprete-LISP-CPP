@@ -50,3 +50,7 @@ if(LISP_SANITIZE)
         -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -g)
     target_link_options(lispInterpreter PRIVATE -fsanitize=address,undefined)
 endif()
+
+# Test end-to-end: `ctest --test-dir build` dopo la compilazione
+enable_testing()
+add_subdirectory(tests)

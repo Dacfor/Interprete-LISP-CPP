@@ -1,0 +1,2 @@
+# Questo caso di test verifica i fine riga Windows (\r\n): git non deve convertirli
+tests/cases/PASS_CrlfLineEndings.txt -text

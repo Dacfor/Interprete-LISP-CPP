@@ -1,0 +1,8 @@
+(BLOCK
+  (SET x 1)
+  (PRINT x)
+  (SET x (ADD x 10))
+  (PRINT x)
+  (SET y x)
+  (SET x 0)
+  (PRINT y))

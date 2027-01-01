@@ -1,0 +1,7 @@
+(IF FALSE
+  (BLOCK
+    (PRINT 1)
+    (PRINT 2))
+  (BLOCK
+    (PRINT 3)
+    (PRINT 4)))

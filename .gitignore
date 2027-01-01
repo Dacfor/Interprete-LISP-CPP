@@ -1,6 +1,7 @@
 *.o
 *.exe
 *.out
+!tests/cases/*.out
 *.zip
 .vscode/
 .idea/

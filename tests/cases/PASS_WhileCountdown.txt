@@ -1,0 +1,6 @@
+(BLOCK
+  (SET n 3)
+  (WHILE (GT n 0)
+    (BLOCK
+      (PRINT n)
+      (SET n (SUB n 1)))))

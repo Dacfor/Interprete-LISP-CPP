@@ -1,0 +1,4 @@
+(BLOCK
+  (INPUT x)
+  (INPUT y)
+  (PRINT (ADD x y)))

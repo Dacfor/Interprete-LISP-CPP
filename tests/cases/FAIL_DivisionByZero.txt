@@ -1,0 +1,5 @@
+(BLOCK
+  (SET x 0)
+  (PRINT 1)
+  (PRINT (DIV 10 x))
+  (PRINT 2))

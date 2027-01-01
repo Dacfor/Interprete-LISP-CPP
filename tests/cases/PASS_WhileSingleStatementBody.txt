@@ -1,0 +1,4 @@
+(BLOCK
+  (SET n 0)
+  (WHILE (LT n 5) (SET n (ADD n 1)))
+  (PRINT n))

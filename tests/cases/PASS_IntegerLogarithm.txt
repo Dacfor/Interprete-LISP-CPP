@@ -1,0 +1,8 @@
+(BLOCK
+  (INPUT n)
+  (SET log 0)
+  (WHILE (GT n 1)
+    (BLOCK
+      (SET n (DIV n 2))
+      (SET log (ADD log 1))))
+  (PRINT log))

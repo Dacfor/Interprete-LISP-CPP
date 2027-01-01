@@ -1,0 +1,5 @@
+(BLOCK
+  (SET zero 0)
+  (IF (AND (NOT (EQ zero 0)) (GT (DIV 10 zero) 1))
+    (PRINT 1)
+    (PRINT 0)))

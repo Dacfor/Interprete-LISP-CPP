@@ -1,0 +1,5 @@
+(BLOCK
+  (SET x 5)
+  (IF (GT x 3) (PRINT 1) (PRINT 0))
+  (IF (LT x 3) (PRINT 1) (PRINT 0))
+  (IF (EQ x 5) (PRINT 1) (PRINT 0)))

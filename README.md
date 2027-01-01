@@ -108,10 +108,16 @@ Output: `20`
 
 ## Tests
 
-The `LispInterpreter_TestFiles/` directory contains 34 test cases (`.txt` input + `.out` expected output):
+The `tests/cases/` directory contains end-to-end test cases. Each case is a program (`.txt`) with its expected standard output (`.out`) and, when the program uses `INPUT`, the text fed to standard input (`.in`):
 
-- **18 PASS tests** — correct programs (factorial, fibonacci, primes, logarithm, boolean expressions, short-circuit evaluation, etc.)
-- **16 FAIL tests** — error cases (empty program, division by zero, mismatched parentheses, undeclared variables, lexical errors, missing operands, etc.)
+- **`PASS_*`** — correct programs (arithmetic, variables, `IF`/`WHILE`, factorial, fibonacci, primes, logarithm, boolean expressions, short-circuit evaluation, ...); the interpreter must exit with code 0
+- **`FAIL_*`** — error cases (empty program, division by zero, mismatched parentheses, undefined variables, lexical errors, missing operands, ...); the interpreter must print the error and exit with code 1
+
+After building with CMake, run them with:
+
+```bash
+ctest --test-dir build --output-on-failure
+```
 
 ## Project Structure
 
@@ -127,6 +133,11 @@ The `LispInterpreter_TestFiles/` directory contains 34 test cases (`.txt` input 
 │   ├── PrintVisitor.h          # AST pretty-printer
 │   ├── SymbolTable.h           # Variable storage
 │   └── Exception.h             # Custom exceptions
-└── docs/
-    └── UML_Interpreter_Lisp.pdf # UML class diagram
+├── tests/
+│   ├── cases/                  # PASS_* / FAIL_* programs with expected output
+│   ├── run_case.cmake          # Runs one case and compares the result
+│   └── CMakeLists.txt          # Registers every case with CTest
+├── docs/
+│   └── UML_Interpreter_Lisp.pdf # UML class diagram
+└── CMakeLists.txt
 ```

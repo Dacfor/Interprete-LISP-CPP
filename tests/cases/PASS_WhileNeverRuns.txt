@@ -1,0 +1,3 @@
+(BLOCK
+  (WHILE FALSE (PRINT 1))
+  (PRINT 2))

@@ -1,0 +1,9 @@
+(BLOCK
+  (INPUT a)
+  (INPUT b)
+  (WHILE (NOT (EQ b 0))
+    (BLOCK
+      (SET r (SUB a (MUL (DIV a b) b)))
+      (SET a b)
+      (SET b r)))
+  (PRINT a))

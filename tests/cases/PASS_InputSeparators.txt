@@ -1,0 +1,7 @@
+(BLOCK
+  (INPUT a)
+  (INPUT b)
+  (INPUT c)
+  (PRINT a)
+  (PRINT b)
+  (PRINT c))
