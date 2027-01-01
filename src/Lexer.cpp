@@ -5,24 +5,22 @@
 
 // Metodo per estrarre le cifre successive di una costante numerica
 std::string Lexer::tokenizeConstant(std::ifstream& inputFile, std::stringstream& temp) {
-	char ch = inputFile.get();
-	while (std::isdigit(static_cast<unsigned char>(ch))) {  //Il cast esplicito a unsigned char garantisce che il valore convertito a intero sia sempre positivo
-		temp << ch;
-		ch = inputFile.get(); 	//Per accorgerci se la costante numerica è finita dobbiamo leggere il carattere successivo es: ' ' o ')'
+	// Per accorgerci se la costante numerica è finita guardiamo il carattere successivo con peek(), senza estrarlo:
+	// così il carattere che non fa parte del numero (es: ' ' o ')') resta nello stream e il lexer lo elabora come altro token.
+	// A fine file peek() restituisce EOF, che non è una cifra: il ciclo termina senza bisogno di unget()
+	while (std::isdigit(inputFile.peek())) {
+		temp << static_cast<char>(inputFile.get());
 	}
-
-	// Rimettiamo nello stream il carattere che non fa parte del numero, così lexer può rileggerlo ed elaborarlo come altro token
-	inputFile.unget();
 	return temp.str();
 }
 
 // Metodo principale per scansionare l'intero file ed estrarre i token
 void Lexer::tokenizeInputFile(std::ifstream& inputFile, std::vector<Token>& inputTokens) {
 	char ch{ };
-	unsigned int rowCount{ 1 }; 
-	ch = inputFile.get(); //Legge un singolo carattere dallo stream senza saltare gli spazi
+	unsigned int rowCount{ 1 };
 
-	while (!inputFile.eof()) {
+	// get(ch) legge un singolo carattere dallo stream senza saltare gli spazi e diventa false a fine file
+	while (inputFile.get(ch)) {
 		if (std::isspace(static_cast<unsigned char>(ch))) {
 			// Ignoriamo gli spazi ma aggiorniamo il contatore di riga
 			if (ch == '\n') rowCount += 1;
@@ -35,13 +33,12 @@ void Lexer::tokenizeInputFile(std::ifstream& inputFile, std::vector<Token>& inpu
 		}
 		else if (ch == '-') {
 			// Gestione costante numerica negativa
-			char nextCh = inputFile.peek(); //Controlla il carattere successivo senza estrarlo
-			if (std::isdigit(static_cast<unsigned char>(nextCh))) {
-				char firstDigit = inputFile.get();
+			// peek() controlla il carattere successivo senza estrarlo (restituisce EOF a fine file)
+			if (std::isdigit(inputFile.peek())) {
+				char firstDigit = static_cast<char>(inputFile.get());
 				if (firstDigit == '0') {
 					// Vietati numeri tipo -023 (lo zero non può essere seguito da altre cifre)
-					char afterZero = inputFile.peek();
-					if (std::isdigit(static_cast<unsigned char>(afterZero))) {
+					if (std::isdigit(inputFile.peek())) {
 						std::stringstream temp; 
 						temp << "Invalid numeric constant at line " << rowCount; 
 						throw LexicalError{ temp.str() };
@@ -64,8 +61,8 @@ void Lexer::tokenizeInputFile(std::ifstream& inputFile, std::vector<Token>& inpu
 			// Costante numerica positiva
 			if (ch == '0') {
 				// Lo zero singolo è valido, ma numeri tipo 007 o 05 sono vietati
-				char nextCh = inputFile.peek(); //controllo che non ci siano altrre cifre dopo  lo 0
-				if (std::isdigit(static_cast<unsigned char>(nextCh))) { //Riconosce una cifra numerica
+				//controllo che non ci siano altre cifre dopo lo 0
+				if (std::isdigit(inputFile.peek())) { //Riconosce una cifra numerica
 					std::stringstream temp;
 					temp << "Invalid numeric constant at line " << rowCount;
 					throw LexicalError{ temp.str() };
@@ -81,14 +78,13 @@ void Lexer::tokenizeInputFile(std::ifstream& inputFile, std::vector<Token>& inpu
 		}
 		else if (std::isalpha(static_cast<unsigned char>(ch))) {
 			// Scansione parola (keyword o identificatore: solo caratteri alfabetici)
+			// Come per le costanti usiamo peek(): il carattere che non appartiene alla parola (es: ' ')
+			// resta nello stream, altrimenti andrebbe perso alterando la sequenza dei token successivi
 			std::stringstream temp;
 			temp << ch;
-			do {
-				ch = inputFile.get();
-				if (std::isalpha(static_cast<unsigned char>(ch))) {
-					temp << ch;
-				}
-			} while (std::isalpha(static_cast<unsigned char>(ch)));
+			while (std::isalpha(inputFile.peek())) {
+				temp << static_cast<char>(inputFile.get());
+			}
 
 			std::string word = temp.str();
 			int tag = Token::ID; //Consideriamo la parole come identificatore di var
@@ -99,10 +95,6 @@ void Lexer::tokenizeInputFile(std::ifstream& inputFile, std::vector<Token>& inpu
 				tag = it->second;
 			}
 			inputTokens.push_back(Token{ tag, word }); //aggiunge a inputTokens il tag con la stringa associata
-
-			// Rimettiamo nello stream il carattere che non appartiene alla parola es: ' '
-			//Altrimenti andrebbe consumato e perso alterando la corretta sequenza dei successivi token.
-			inputFile.unget();
 		}
 		else {
 			// Qualsiasi altro carattere è un errore lessicale
@@ -110,7 +102,5 @@ void Lexer::tokenizeInputFile(std::ifstream& inputFile, std::vector<Token>& inpu
 			temp << "Stray character " << ch << " in input at line " << rowCount;
 			throw LexicalError{ temp.str() };
 		}
-
-		ch = inputFile.get(); //Next caratter per ciclo principale
 	}
 }
