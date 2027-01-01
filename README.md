@@ -67,7 +67,7 @@ bool_expr   → TRUE | FALSE
 ## Build
 
 ```bash
-g++ -std=c++17 -O2 -o lispInterpreter lispInterpreter.cpp Lexer.cpp Parser.cpp Syntax.cpp Token.cpp
+g++ -std=c++17 -O2 -o lispInterpreter src/*.cpp
 ```
 
 ## Usage
@@ -107,18 +107,17 @@ The `LispInterpreter_TestFiles/` directory contains 34 test cases (`.txt` input 
 ## Project Structure
 
 ```
-├── lispInterpreter.cpp     # main — orchestrates the 3 phases
-├── Token.h / Token.cpp     # Token definition and keyword map
-├── Lexer.h / Lexer.cpp     # Lexical analyzer
-├── Syntax.h / Syntax.cpp   # AST node hierarchy + accept()
-├── Parser.h / Parser.cpp   # Recursive descent parser
-├── Visitor.h               # Abstract Visitor interface
-├── EvaluationVisitor.h     # Semantic evaluator
-├── PrintVisitor.h          # AST pretty-printer
-├── SymbolTable.h           # Variable storage
-├── Exception.h             # Custom exceptions
-├── UML_LISP_INTERPRETE.pdf # UML class diagram
-└── LispInterpreter_TestFiles/
-    ├── PASS_*.txt / .out   # Correct execution tests
-    └── FAIL_*.txt / .out   # Error handling tests
+├── src/
+│   ├── lispInterpreter.cpp     # main — orchestrates the 3 phases
+│   ├── Token.h / Token.cpp     # Token definition and keyword map
+│   ├── Lexer.h / Lexer.cpp     # Lexical analyzer
+│   ├── Syntax.h / Syntax.cpp   # AST node hierarchy + accept()
+│   ├── Parser.h / Parser.cpp   # Recursive descent parser
+│   ├── Visitor.h               # Abstract Visitor interface
+│   ├── EvaluationVisitor.h     # Semantic evaluator
+│   ├── PrintVisitor.h          # AST pretty-printer
+│   ├── SymbolTable.h           # Variable storage
+│   └── Exception.h             # Custom exceptions
+└── docs/
+    └── UML_Interpreter_Lisp.pdf # UML class diagram
 ```
