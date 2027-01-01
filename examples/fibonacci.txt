@@ -1,11 +1,11 @@
 (BLOCK
+  (INPUT count)
   (SET a 0)
   (SET b 1)
-  (SET i 0)
-  (WHILE (LT i 10)
+  (WHILE (GT count 0)
     (BLOCK
       (PRINT a)
       (SET next (ADD a b))
       (SET a b)
       (SET b next)
-      (SET i (ADD i 1)))))
+      (SET count (SUB count 1)))))

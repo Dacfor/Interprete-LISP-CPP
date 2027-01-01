@@ -1,0 +1,15 @@
+(BLOCK
+  (INPUT limit)
+  (SET n 2)
+  (WHILE (LT n (ADD limit 1))
+    (BLOCK
+      (SET divisor 2)
+      (SET isPrime 1)
+      (WHILE (AND (EQ isPrime 1) (LT (MUL divisor divisor) (ADD n 1)))
+        (IF (EQ (MUL (DIV n divisor) divisor) n)
+          (SET isPrime 0)
+          (SET divisor (ADD divisor 1))))
+      (IF (EQ isPrime 1)
+        (PRINT n)
+        (SET isPrime 0))
+      (SET n (ADD n 1)))))

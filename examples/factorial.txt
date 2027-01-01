@@ -1,7 +1,7 @@
 (BLOCK
-  (SET n 10)
+  (INPUT n)
   (SET result 1)
-  (WHILE (GT n 0)
+  (WHILE (GT n 1)
     (BLOCK
       (SET result (MUL result n))
       (SET n (SUB n 1))))

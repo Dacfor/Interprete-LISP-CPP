@@ -1,0 +1,10 @@
+(BLOCK
+  (INPUT n)
+  (SET steps 0)
+  (WHILE (GT n 1)
+    (BLOCK
+      (IF (EQ (MUL (DIV n 2) 2) n)
+        (SET n (DIV n 2))
+        (SET n (ADD (MUL 3 n) 1)))
+      (SET steps (ADD steps 1))))
+  (PRINT steps))

@@ -42,6 +42,24 @@ foreach(source IN LISTS case_sources)
     set_tests_properties(${name} PROPERTIES TIMEOUT 10)
 endforeach()
 
+# Anche i programmi di esempio sono casi di test: ognuno viene eseguito con il
+# suo file .in e deve produrre il contenuto del file .out
+file(GLOB example_sources CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/examples/*.txt")
+
+foreach(source IN LISTS example_sources)
+    get_filename_component(name "${source}" NAME_WE)
+    add_test(
+        NAME EXAMPLE_${name}
+        COMMAND ${CMAKE_COMMAND}
+            -DINTERPRETER=$<TARGET_FILE:lispInterpreter>
+            -DSOURCE=${source}
+            -DEXPECTED_EXIT=0
+            -DEMPTY_INPUT=${empty_input}
+            -P ${CMAKE_CURRENT_SOURCE_DIR}/run_case.cmake
+    )
+    set_tests_properties(EXAMPLE_${name} PROPERTIES TIMEOUT 10)
+endforeach()
+
 # Uso da riga di comando: senza argomenti o con un file inesistente
 # l'interprete deve spiegare il problema (qui si controlla solo il messaggio)
 add_test(NAME CLI_NoArguments COMMAND lispInterpreter)

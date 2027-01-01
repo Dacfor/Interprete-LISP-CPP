@@ -3,7 +3,7 @@
   (INPUT b)
   (WHILE (NOT (EQ b 0))
     (BLOCK
-      (SET r (SUB a (MUL (DIV a b) b)))
+      (SET remainder (SUB a (MUL (DIV a b) b)))
       (SET a b)
-      (SET b r)))
+      (SET b remainder)))
   (PRINT a))

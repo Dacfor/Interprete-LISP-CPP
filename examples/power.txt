@@ -1,0 +1,9 @@
+(BLOCK
+  (INPUT base)
+  (INPUT exponent)
+  (SET result 1)
+  (WHILE (GT exponent 0)
+    (BLOCK
+      (SET result (MUL result base))
+      (SET exponent (SUB exponent 1))))
+  (PRINT result))
