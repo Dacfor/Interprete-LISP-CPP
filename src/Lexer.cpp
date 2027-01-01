@@ -1,5 +1,6 @@
 #include <sstream>
 #include <cctype>
+#include <stdexcept>
 
 #include "Lexer.h"
 
@@ -12,6 +13,19 @@ std::string Lexer::tokenizeConstant(std::ifstream& inputFile, std::stringstream&
 		temp << static_cast<char>(inputFile.get());
 	}
 	return temp.str();
+}
+
+// Verifica che la costante sia rappresentabile in un intero a 64 bit con segno (il tipo usato dall'interprete).
+// Senza questo controllo l'errore emergerebbe solo nel Parser, come eccezione std::out_of_range di std::stoll,
+// e l'utente vedrebbe il messaggio generico "(ERROR: stoll )"
+void Lexer::checkConstantRange(std::string const& constant, unsigned int rowCount) {
+	try {
+		static_cast<void>(std::stoll(constant)); //ci interessa solo sapere se la conversione riesce
+	} catch (std::out_of_range const&) {
+		std::stringstream temp;
+		temp << "Numeric constant out of range at line " << rowCount;
+		throw LexicalError{ temp.str() };
+	}
 }
 
 // Metodo principale per scansionare l'intero file ed estrarre i token
@@ -47,7 +61,8 @@ void Lexer::tokenizeInputFile(std::ifstream& inputFile, std::vector<Token>& inpu
 				} else {
 					std::stringstream temp;
 					temp << ch << firstDigit;
-					tokenizeConstant(inputFile, temp); //legge le cifre successive 
+					tokenizeConstant(inputFile, temp); //legge le cifre successive
+					checkConstantRange(temp.str(), rowCount);
 					inputTokens.push_back(Token{ Token::CONST, temp.str() });
 				}
 			} else {
@@ -73,6 +88,7 @@ void Lexer::tokenizeInputFile(std::ifstream& inputFile, std::vector<Token>& inpu
 				std::stringstream temp;
 				temp << ch;
 				tokenizeConstant(inputFile, temp); //Questa funzione ci permette di ciclare le cofre successive finché non incontra un carattere non numerico
+				checkConstantRange(temp.str(), rowCount);
 				inputTokens.push_back(Token{ Token::CONST, temp.str() }); //Emettiamo un token con stirnga 
 			}
 		}

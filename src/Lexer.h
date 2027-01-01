@@ -28,6 +28,7 @@ public:
 
 private:
 	std::string tokenizeConstant(std::ifstream& inputFile, std::stringstream& temp);
+	void checkConstantRange(std::string const& constant, unsigned int rowCount);
 	void tokenizeInputFile(std::ifstream& inputFile, std::vector<Token>& inputTokens);
 };
 

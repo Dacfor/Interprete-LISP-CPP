@@ -285,7 +285,7 @@ NumExpr* Parser::parseNumExpr(std::vector<Token>::const_iterator& itr) {
 
     // Caso costante numerica
     if (itr->tag == Token::CONST) {
-        int64_t val = std::stoll(itr->word); //per converitre stringa in int64_t
+        int64_t val = std::stoll(itr->word); //per converitre stringa in int64_t (il Lexer ha gia' verificato che il valore sia rappresentabile)
         safe_next(itr);
         return new NumberNode{ val };
     }
