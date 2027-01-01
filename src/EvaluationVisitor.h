@@ -4,6 +4,7 @@
 #include <iostream>
 #include <string>
 #include <cstdint>
+#include <limits>
 
 #include "Visitor.h"
 #include "Syntax.h"
@@ -82,13 +83,33 @@ public:
         o.right_->accept(*this);
         int64_t rightVal = numAccumulator_; // Ora leggiamo il valore destro
 
+        // In C++ l'overflow di interi con segno e' comportamento indefinito (e INT64_MIN / -1 fa terminare
+        // il processo con un segnale): verifichiamo prima di calcolare e segnaliamo un errore di valutazione
         switch (o.opCode_) {
-            case Token::ADD: numAccumulator_ = leftVal + rightVal; break;
-            case Token::SUB: numAccumulator_ = leftVal - rightVal; break;
-            case Token::MUL: numAccumulator_ = leftVal * rightVal; break;
+            case Token::ADD:
+                if (addOverflows(leftVal, rightVal)) {
+                    throw EvaluationError{ "Integer overflow in ADD." };
+                }
+                numAccumulator_ = leftVal + rightVal;
+                break;
+            case Token::SUB:
+                if (subOverflows(leftVal, rightVal)) {
+                    throw EvaluationError{ "Integer overflow in SUB." };
+                }
+                numAccumulator_ = leftVal - rightVal;
+                break;
+            case Token::MUL:
+                if (mulOverflows(leftVal, rightVal)) {
+                    throw EvaluationError{ "Integer overflow in MUL." };
+                }
+                numAccumulator_ = leftVal * rightVal;
+                break;
             case Token::DIV:
                 if (rightVal == 0) {
                     throw EvaluationError{ "Division by zero." };
+                }
+                if (leftVal == kMin && rightVal == -1) { // unico caso in cui il quoziente non e' rappresentabile
+                    throw EvaluationError{ "Integer overflow in DIV." };
                 }
                 numAccumulator_ = leftVal / rightVal;
                 break;
@@ -149,6 +170,33 @@ public:
     }
 
 private:
+    static constexpr int64_t kMax = std::numeric_limits<int64_t>::max();
+    static constexpr int64_t kMin = std::numeric_limits<int64_t>::min();
+
+    // Controlli di overflow fatti senza mai eseguire l'operazione che potrebbe traboccare:
+    // si confronta un operando con il margine rimasto rispetto a kMax / kMin
+
+    // a + b esce dall'intervallo se b > 0 e a supera kMax - b, oppure se b < 0 e a e' sotto kMin - b
+    static bool addOverflows(int64_t a, int64_t b) {
+        return (b > 0 && a > kMax - b) || (b < 0 && a < kMin - b);
+    }
+
+    // a - b: stesso ragionamento con il segno di b invertito
+    static bool subOverflows(int64_t a, int64_t b) {
+        return (b < 0 && a > kMax + b) || (b > 0 && a < kMin + b);
+    }
+
+    // a * b: in base ai segni il prodotto puo' superare kMax (segni concordi) o scendere sotto kMin (segni discordi).
+    // Le divisioni usate per il confronto non traboccano mai: il divisore e' diverso da zero e non si calcola mai kMin / -1
+    static bool mulOverflows(int64_t a, int64_t b) {
+        if (a == 0 || b == 0) {
+            return false;
+        }
+        if (a > 0) {
+            return b > 0 ? a > kMax / b : b < kMin / a;
+        }
+        return b > 0 ? a < kMin / b : b < kMax / a;
+    }
 
     SymbolTable& symbolTable_;
     std::ostream& console_;

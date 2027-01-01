@@ -1,0 +1,4 @@
+(BLOCK
+  (SET max 9223372036854775807)
+  (PRINT max)
+  (PRINT (ADD max 1)))
