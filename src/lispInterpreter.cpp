@@ -38,8 +38,11 @@ int main(int argc, char* argv[])
         std::vector<Token> inputTokens = tokenize(inputFile);
         inputFile.close();
 
-        // Se il file sorgente e' vuoto, terminiamo con FAILURE (conforme a FAIL_EmptyProgram)
+        // Se il file sorgente e' vuoto, terminiamo con FAILURE (conforme a FAIL_EmptyProgram).
+        // Lo standard output resta vuoto come prima; la spiegazione va su standard error,
+        // come gli altri messaggi sull'uso del programma, cosi' l'utente non vede un'uscita muta
         if (inputTokens.empty()){
+            std::cerr << "Error: the program is empty" << std::endl;
             return EXIT_FAILURE;
         }
 
