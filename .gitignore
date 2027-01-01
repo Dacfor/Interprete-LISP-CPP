@@ -4,3 +4,6 @@
 *.zip
 .vscode/
 .idea/
+build/
+build-*/
+cmake-build-*/

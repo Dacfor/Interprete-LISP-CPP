@@ -1,6 +1,6 @@
 # LispInterpreter
 
-A complete interpreter for a subset of LISP, written in **C++20** with no external dependencies.
+A complete interpreter for a subset of LISP, written in **C++17** with no external dependencies.
 
 The interpreter processes source files through a classic **three-stage pipeline**: lexical analysis, syntax analysis via recursive descent parsing, and semantic evaluation using the **Visitor pattern** on an Abstract Syntax Tree (AST).
 
@@ -65,6 +65,15 @@ bool_expr   → TRUE | FALSE
 ```
 
 ## Build
+
+With CMake (3.16 or newer):
+
+```bash
+cmake -S . -B build
+cmake --build build
+```
+
+The executable is `build/lispInterpreter`. Without CMake, a single compiler invocation is enough:
 
 ```bash
 g++ -std=c++17 -O2 -o lispInterpreter src/*.cpp
